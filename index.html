@@ -134,6 +134,18 @@
       z-index: 2;
     }
 
+    .question-label {
+      display: block;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 4px 2px 6px 2px;
+      line-height: 1.35;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+      position: relative;
+      z-index: 2;
+    }
+
     .input-icon {
       position: absolute;
       left: 16px;
@@ -148,10 +160,15 @@
       z-index: 2;
     }
 
+    .textarea-field .input-icon {
+      top: 16px;
+      transform: none;
+    }
+
     .input-field input, 
-    .input-field select {
+    .input-field select,
+    .input-field textarea {
       width: 100%;
-      height: 46px;
       padding: 0 16px 0 46px;
       border-radius: 23px;
       border: 1px solid rgba(255, 255, 255, 0.9);
@@ -162,6 +179,19 @@
       box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
       appearance: none;
       -webkit-appearance: none;
+    }
+
+    .input-field input,
+    .input-field select {
+      height: 46px;
+    }
+
+    .input-field textarea {
+      min-height: 86px;
+      padding: 13px 16px 13px 46px;
+      border-radius: 20px;
+      resize: vertical;
+      line-height: 1.45;
     }
 
     .input-field select {
@@ -448,6 +478,15 @@
           <input type="text" id="phoneNumber" value="+251 " required maxlength="14" />
         </div>
 
+        <!-- Separate Question Prompt + Optional Field -->
+        <label for="seniorQuestion" class="question-label">Ask us questions, we'll answer you on the event day!</label>
+        <div class="input-field textarea-field">
+          <div class="input-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.04 2 11c0 2.04.76 3.92 2.04 5.43L3 21l4.86-1.29C9.13 20.23 10.53 20.5 12 20.5c5.52 0 10-4.04 10-9S17.52 2 12 2zm1 14.5h-2v-2h2v2zm1.07-7.75-.9.92C13.45 10.38 13 11 13 12.5h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+          </div>
+          <textarea id="seniorQuestion" placeholder="optional" maxlength="500"></textarea>
+        </div>
+
         <button type="submit" class="btn-complete">Complete Registration</button>
       </form>
     </div>
@@ -530,6 +569,10 @@
       e.target.value = '+251 ' + rest;
     });
 
+    function escapeMarkdown(text) {
+      return text.replace(/([_*`\[])/g, '\\$1');
+    }
+
     document.getElementById('regForm').addEventListener('submit', async function(e) {
       e.preventDefault();
 
@@ -540,6 +583,8 @@
       const dept = document.getElementById('department').value;
       const batch = document.getElementById('batchNumber').value;
       const phone = document.getElementById('phoneNumber').value.trim();
+      const rawQuestion = document.getElementById('seniorQuestion').value.trim();
+      const question = rawQuestion ? escapeMarkdown(rawQuestion) : "None";
 
       if (!fName || !sName || !tName || !gender || !dept || !batch || phone.length !== 14) {
         alert("Please ensure all fields are filled correctly.");
@@ -547,11 +592,12 @@
       }
 
       const msg = `✨ *Hibr Al-Islam Registration* ✨\n\n` +
-                  `🤍 *Full Name:* ${fName} ${sName} ${tName}\n` +
+                  `🤍 *Full Name:* ${escapeMarkdown(fName)} ${escapeMarkdown(sName)} ${escapeMarkdown(tName)}\n` +
                   `🤍 *Gender:* ${gender}\n` +
                   `🤍 *Department:* ${dept}\n` +
                   `🤍 *Batch Number:* ${batch}\n` +
-                  `🤍 *Phone:* ${phone}`;
+                  `🤍 *Phone:* ${phone}\n` +
+                  `🤍 *Question:* ${question}`;
 
       try {
         await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
